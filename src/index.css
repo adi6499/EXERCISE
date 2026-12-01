@@ -1,0 +1,350 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+/* landscape phones: short and wide — used to put the live workout in two columns */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+
+/* ------------------------------------------------------------------
+ * Design tokens — one flat, even surface per level (Apple-style).
+ * Dark is the default; .light switches every token.
+ * ------------------------------------------------------------------ */
+:root,
+.dark {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card-2: #2c2c2e;
+  --card-3: #3a3a3c;
+  --line: rgba(255, 255, 255, 0.09);
+  --ink: #f5f5f7;
+  --ink-2: rgba(235, 235, 245, 0.64);
+  --ink-3: rgba(235, 235, 245, 0.36);
+  --accent: #30d158;
+  --accent-soft: rgba(48, 209, 88, 0.16);
+  --on-accent: #00230b;
+  --blue: #0a84ff;
+  --blue-soft: rgba(10, 132, 255, 0.16);
+  --orange: #ff9f0a;
+  --orange-soft: rgba(255, 159, 10, 0.16);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.16);
+  --purple: #bf5af2;
+  --purple-soft: rgba(191, 90, 242, 0.16);
+  --teal: #64d2ff;
+  --yellow: #ffd60a;
+  --fig: #f5f5f7;
+  --fig-far: rgba(245, 245, 247, 0.38);
+  --nav: rgba(18, 18, 20, 0.78);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+.light {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --card-2: #f2f2f7;
+  --card-3: #e5e5ea;
+  --line: rgba(60, 60, 67, 0.13);
+  --ink: #1c1c1e;
+  --ink-2: rgba(60, 60, 67, 0.72);
+  --ink-3: rgba(60, 60, 67, 0.42);
+  --accent: #248a3d;
+  --accent-soft: rgba(36, 138, 61, 0.12);
+  --on-accent: #ffffff;
+  --blue: #007aff;
+  --blue-soft: rgba(0, 122, 255, 0.1);
+  --orange: #c26a00;
+  --orange-soft: rgba(255, 149, 0, 0.14);
+  --red: #d70015;
+  --red-soft: rgba(255, 59, 48, 0.1);
+  --purple: #8944ab;
+  --purple-soft: rgba(175, 82, 222, 0.12);
+  --teal: #0071a4;
+  --yellow: #b25000;
+  --fig: #1c1c1e;
+  --fig-far: rgba(28, 28, 30, 0.3);
+  --nav: rgba(249, 249, 251, 0.82);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-card: var(--card);
+  --color-card2: var(--card-2);
+  --color-card3: var(--card-3);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-teal: var(--teal);
+  --color-yellow: var(--yellow);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable Text',
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Base ---------- */
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+#root {
+  min-height: 100dvh;
+}
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+/* Inputs at 16px+ so iOS never zooms the page on focus */
+input,
+select,
+textarea {
+  font-size: 16px;
+  font-family: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grid and flex children may shrink below their content width, so long
+   single-line text truncates instead of pushing the page sideways on phones. */
+.grid > * {
+  min-width: 0;
+}
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---------- Safe areas (notches, home indicators, rounded corners) ---------- */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+.mb-tabbar {
+  /* space for the mobile tab bar + home indicator */
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .mb-tabbar {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* ---------- Material: used sparingly (navigation bars only) ---------- */
+.material {
+  background: var(--nav);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .material {
+    background: var(--card);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Hairlines ---------- */
+.hairline {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ---------- Motion ---------- */
+@keyframes fm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fm-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes fm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-enter {
+  animation: fm-enter 0.36s var(--ease-spring) both;
+}
+.animate-fade {
+  animation: fm-fade 0.24s ease both;
+}
+.animate-sheet {
+  animation: fm-sheet 0.42s var(--ease-spring) both;
+}
+.animate-pop {
+  animation: fm-pop 0.28s var(--ease-spring) both;
+}
+.animate-soft-pulse {
+  animation: fm-pulse 1.6s ease-in-out infinite;
+}
+.animate-spin-slow {
+  animation: fm-spin 0.9s linear infinite;
+}
+.press {
+  transition:
+    transform 0.18s var(--ease-spring),
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .hover-tint:hover {
+    background-color: var(--card-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Scrollbars (desktop) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--card-3);
+    border-radius: 10px;
+    border: 3px solid var(--bg);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Recharts polish ---------- */
+.recharts-wrapper,
+.recharts-surface {
+  outline: none;
+}
+.recharts-cartesian-axis-tick-value {
+  font-size: 11px;
+}
+
+/* Number inputs without spinners */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: var(--date-icon-filter, none);
+}
+.dark input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.6);
+}

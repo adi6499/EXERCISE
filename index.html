@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FitMate</title>
+    <meta name="description" content="FitMate — your offline fitness companion. Smart home workouts, recovery check-ins and progress tracking. Your data stays on your device." />
+    <meta name="theme-color" content="#000000" id="theme-color" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FitMate" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" href="./logo.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <script>
+      // Apply the saved theme before first paint so there is no flash.
+      (function () {
+        var pref = 'dark';
+        try { pref = localStorage.getItem('fitmate-theme') || 'dark'; } catch (e) {}
+        var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.classList.toggle('dark', dark);
+        root.classList.toggle('light', !dark);
+        var meta = document.getElementById('theme-color');
+        if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>FitMate needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
