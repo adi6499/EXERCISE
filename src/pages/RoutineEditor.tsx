@@ -127,7 +127,7 @@ export default function RoutineEditor() {
   }
 
   return (
-    <div className="animate-enter mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       <PageHeader title={isNew ? 'New routine' : draft.name || 'Routine'} back={{ to: '/train?tab=routines', label: 'Routines' }} />
       <div className="space-y-3">
         <Card className="space-y-4">

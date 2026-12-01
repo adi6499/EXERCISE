@@ -96,7 +96,7 @@ export default function SessionPage() {
   }
 
   return (
-    <div className="animate-enter mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       {fresh ? (
         <header className="pt-safe mb-5 mt-8 text-center">
           <div className="mx-auto mb-3 grid size-16 place-items-center rounded-full bg-accent-soft">

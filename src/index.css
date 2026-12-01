@@ -32,6 +32,10 @@
   --purple-soft: rgba(191, 90, 242, 0.16);
   --teal: #64d2ff;
   --yellow: #ffd60a;
+  --pink: #ff375f;
+  --pink-soft: rgba(255, 55, 95, 0.18);
+  --cyan: #64d2ff;
+  --sep: rgba(84, 84, 88, 0.55);
   --fig: #f5f5f7;
   --fig-far: rgba(245, 245, 247, 0.38);
   --nav: rgba(18, 18, 20, 0.78);
@@ -61,6 +65,10 @@
   --purple-soft: rgba(175, 82, 222, 0.12);
   --teal: #0071a4;
   --yellow: #b25000;
+  --pink: #d30f45;
+  --pink-soft: rgba(255, 45, 85, 0.12);
+  --cyan: #0071a4;
+  --sep: rgba(60, 60, 67, 0.22);
   --fig: #1c1c1e;
   --fig-far: rgba(28, 28, 30, 0.3);
   --nav: rgba(249, 249, 251, 0.82);
@@ -90,9 +98,67 @@
   --color-purple-soft: var(--purple-soft);
   --color-teal: var(--teal);
   --color-yellow: var(--yellow);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-cyan: var(--cyan);
+  --color-sep: var(--sep);
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable Text',
     'Segoe UI', Roboto, 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display',
+    'Segoe UI', Roboto, system-ui, sans-serif;
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ------------------------------------------------------------------
+ * Apple (iOS) text styles
+ * ------------------------------------------------------------------ */
+@utility t-large {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+}
+@utility t-title1 {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+}
+@utility t-title2 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+@utility t-title3 {
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+}
+@utility t-headline {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+@utility t-body {
+  font-size: 17px;
+  line-height: 22px;
+}
+@utility t-callout {
+  font-size: 16px;
+  line-height: 21px;
+}
+@utility t-sub {
+  font-size: 15px;
+  line-height: 20px;
+}
+@utility t-foot {
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility t-cap {
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility font-rounded {
+  font-family: var(--font-rounded);
 }
 
 /* ---------- Base ---------- */
@@ -108,7 +174,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -148,6 +214,7 @@ textarea {
   background: var(--accent-soft);
 }
 .tabular {
+  font-family: var(--font-rounded);
   font-variant-numeric: tabular-nums;
 }
 
@@ -257,6 +324,57 @@ body {
     transform: rotate(360deg);
   }
 }
+@keyframes fm-push {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+}
+@keyframes fm-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+}
+@keyframes fm-tab {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fm-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fm-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fm-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.page-push {
+  animation: fm-push 0.42s var(--ease-spring) backwards;
+}
+.page-pop {
+  animation: fm-pop 0.42s var(--ease-spring) backwards;
+}
+.page-tab {
+  animation: fm-tab 0.22s ease-out backwards;
+}
+.animate-sheet-out {
+  animation: fm-sheet-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.animate-fade-out {
+  animation: fm-fade-out 0.28s ease both;
+}
+.animate-pop-out {
+  animation: fm-pop-out 0.2s ease-in both;
+}
 .animate-enter {
   animation: fm-enter 0.36s var(--ease-spring) both;
 }
@@ -277,12 +395,22 @@ body {
 }
 .press {
   transition:
-    transform 0.18s var(--ease-spring),
-    background-color 0.2s ease,
-    opacity 0.2s ease;
+    transform 0.45s var(--ease-spring),
+    background-color 0.25s ease,
+    opacity 0.3s ease;
 }
 .press:active:not(:disabled) {
+  opacity: 0.62;
   transform: scale(0.97);
+  transition-duration: 0s;
+}
+/* cards lift back slowly like iOS widgets */
+.press-card {
+  transition: transform 0.5s var(--ease-spring);
+}
+.press-card:active {
+  transform: scale(0.975);
+  transition-duration: 0.12s;
 }
 @media (hover: hover) {
   .hover-tint:hover {

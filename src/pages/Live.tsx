@@ -333,20 +333,20 @@ export default function Live() {
       {/* ---------- top bar ---------- */}
       <header className="pt-safe sticky top-0 z-20 bg-canvas">
         <div className="px-safe mx-auto flex h-14 max-w-5xl items-center gap-2 sm:px-6">
-          <IconButton label="End workout" onClick={() => setEndOpen(true)}>
-            <X className="size-6" />
+          <IconButton label="End workout" tone="filled" onClick={() => setEndOpen(true)} className="size-10">
+            <X className="size-5" strokeWidth={2.6} />
           </IconButton>
           <button type="button" onClick={() => setListOpen(true)} className="press min-w-0 flex-1 rounded-xl px-2 py-1 text-center hover-tint" aria-label="Show all exercises">
-            <span className="block truncate text-[13px] font-medium text-ink2">
-              {BLOCK_LABEL[log.block]} · Exercise {a.exIndex + 1} of {a.logs.length}
+            <span className="tabular block text-[22px] font-semibold leading-tight text-yellow">{clock(elapsed)}</span>
+            <span className="t-cap block truncate font-medium text-ink2">
+              {BLOCK_LABEL[log.block]} · {a.exIndex + 1} of {a.logs.length}
             </span>
-            <span className="tabular block text-[17px] font-semibold">{clock(elapsed)}</span>
           </button>
           <IconButton label="All exercises" onClick={() => setListOpen(true)} className="hidden sm:inline-flex">
             <List className="size-6" />
           </IconButton>
-          <IconButton label={a.paused ? 'Resume' : 'Pause'} tone="filled" onClick={a.paused ? resume : pause}>
-            {a.paused ? <Play className="size-5 fill-current" /> : <Pause className="size-5 fill-current" />}
+          <IconButton label={a.paused ? 'Resume' : 'Pause'} tone="filled" onClick={a.paused ? resume : pause} className={cx('size-10', a.paused && 'bg-accent text-on-accent')}>
+            {a.paused ? <Play className="size-[18px] fill-current" /> : <Pause className="size-[18px] fill-current" />}
           </IconButton>
         </div>
         <div className="px-safe mx-auto max-w-5xl sm:px-6">
@@ -357,7 +357,7 @@ export default function Live() {
       <main className="px-safe mx-auto grid w-full max-w-5xl flex-1 content-start gap-4 pb-6 pt-4 sm:px-6 md:grid-cols-2 md:items-start md:gap-6 lg:gap-8 short:grid-cols-2 short:gap-4">
         {/* ---------- demonstration ---------- */}
         <section aria-label="Exercise demonstration" className="order-1 space-y-3 md:order-none md:col-start-1 md:row-start-1 short:col-start-1 short:row-start-1">
-          <div className="relative overflow-hidden rounded-[26px] bg-card">
+          <div className="relative overflow-hidden rounded-[20px] bg-card">
             <Figure
               pose={(resting ? ex : ex).animation}
               equipment={ex.equipment}
@@ -376,21 +376,21 @@ export default function Live() {
             )}
           </div>
           <div className="px-1">
-            {resting && <p className="text-[13px] font-semibold uppercase tracking-wide text-accent">Up next</p>}
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{ex.name}</h1>
-            <p className="text-[14px] text-ink2">{ex.targetMuscles.slice(0, 3).join(' · ')}</p>
+            {resting && <p className="t-foot font-semibold uppercase text-accent">Up next</p>}
+            <h1 className="t-title1">{ex.name}</h1>
+            <p className="t-sub text-ink2">{ex.targetMuscles.slice(0, 3).join(' · ')}</p>
             {log.replacedFrom && <p className="mt-0.5 text-[13px] text-ink3">Replaced {getExercise(log.replacedFrom)?.name}</p>}
           </div>
         </section>
 
         {/* ---------- instructions (below the controls on phones, under the figure on large screens) ---------- */}
         <section aria-label="How to do it" className="order-3 md:order-none md:col-start-1 short:col-start-1">
-          <div className="rounded-[20px] bg-card">
+          <div className="rounded-[18px] bg-card">
             <button
               type="button"
               onClick={() => setShowHow((v) => !v)}
               aria-expanded={showHow}
-              className="press flex h-12 w-full items-center justify-between rounded-[20px] px-4 text-[15px] font-semibold lg:hidden"
+              className="press t-headline flex h-12 w-full items-center justify-between rounded-[18px] px-4 lg:hidden"
             >
               How to do it
               <ChevronDown className={cx('size-5 text-ink2 transition-transform', showHow && 'rotate-180')} aria-hidden />
@@ -417,7 +417,7 @@ export default function Live() {
         {/* ---------- controls ---------- */}
         <section aria-label="Set controls" className="order-2 space-y-4 md:sticky md:top-24 md:order-none md:col-start-2 md:row-span-2 md:row-start-1 short:col-start-2 short:row-span-2 short:row-start-1">
           {resting ? (
-            <div className="rounded-[26px] bg-card p-5 text-center">
+            <div className="rounded-[20px] bg-card p-5 text-center">
               {prevSet && (
                 <p className="mb-3 flex items-center justify-center gap-1.5 text-[15px] font-semibold text-accent">
                   <CircleCheck className="size-5" aria-hidden />
@@ -427,8 +427,8 @@ export default function Live() {
               <div className="flex justify-center">
                 <Ring value={Math.max(0, remainingMs) / Math.max(1000, restTotal)} size={188} stroke={12} tone="blue" label="Rest time remaining">
                   <div>
-                    <p className="text-[14px] font-medium text-ink2">Rest</p>
-                    <p className="tabular text-[46px] font-bold leading-none tracking-tight">{clock(Math.ceil(Math.max(0, remainingMs) / 1000))}</p>
+                    <p className="t-foot font-semibold uppercase text-blue">Rest</p>
+                    <p className="tabular text-[48px] font-semibold leading-none">{clock(Math.ceil(Math.max(0, remainingMs) / 1000))}</p>
                   </div>
                 </Ring>
               </div>
@@ -451,7 +451,7 @@ export default function Live() {
               </div>
             </div>
           ) : (
-            <div className="rounded-[26px] bg-card p-5">
+            <div className="rounded-[20px] bg-card p-5">
               {/* set dots */}
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="text-[15px] font-semibold">
@@ -486,7 +486,7 @@ export default function Live() {
                       aria-label={`Repetitions: ${count}. Tap to add one.`}
                     >
                       <span>
-                        <span className="tabular block text-[56px] font-bold leading-none tracking-tight">{count}</span>
+                        <span className="tabular block text-[60px] font-semibold leading-none">{count}</span>
                         <span className="text-[13px] text-ink2">reps{ex.perSide ? ' / side' : ''}</span>
                       </span>
                     </button>
@@ -499,7 +499,7 @@ export default function Live() {
                 <div className="my-2 flex flex-col items-center">
                   <Ring value={timedRemaining / Math.max(1, totalSeconds * 1000)} size={172} stroke={11} tone={switchSides ? 'orange' : 'accent'} label="Timer">
                     <div className="text-center">
-                      <p className="tabular text-[44px] font-bold leading-none tracking-tight">{clock(Math.ceil(timedRemaining / 1000))}</p>
+                      <p className="tabular text-[46px] font-semibold leading-none">{clock(Math.ceil(timedRemaining / 1000))}</p>
                       <p className="mt-1 text-[13px] font-medium text-ink2">
                         {switchSides ? 'Switch sides' : ex.perSide ? (a.timerRunning ? 'First side' : `${set.targetSeconds} s each side`) : a.timerRunning ? 'Keep going' : 'Ready'}
                       </p>
@@ -551,16 +551,18 @@ export default function Live() {
             </div>
           )}
 
+          {/* round controls with captions, like the Apple Watch workout screen */}
           <div className="grid grid-cols-3 gap-2">
-            <Button variant="secondary" size="sm" onClick={skipSet} disabled={busy} icon={<SkipForward className="size-4" />} className="h-11">
-              Skip set
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setReplaceOpen(true)} disabled={busy} icon={<Repeat2 className="size-4" />} className="h-11">
-              Replace
-            </Button>
-            <Button variant="secondary" size="sm" onClick={skipExercise} disabled={busy} icon={<FastForward className="size-4" />} className="h-11">
-              Skip move
-            </Button>
+            {[
+              { label: 'Skip Set', icon: <SkipForward className="size-[22px]" />, run: skipSet },
+              { label: 'Replace', icon: <Repeat2 className="size-[22px]" />, run: () => setReplaceOpen(true) },
+              { label: 'Skip Exercise', icon: <FastForward className="size-[22px]" />, run: skipExercise },
+            ].map((b) => (
+              <button key={b.label} type="button" onClick={b.run} disabled={busy} className="press flex flex-col items-center gap-1.5 rounded-[14px] py-1 disabled:opacity-35">
+                <span className="grid size-[52px] place-items-center rounded-full bg-card2 text-ink">{b.icon}</span>
+                <span className="t-cap font-medium text-ink2">{b.label}</span>
+              </button>
+            ))}
           </div>
           <p className="hidden text-center text-[12px] text-ink3 lg:block">Space = done / skip rest · P = pause · ↑ ↓ = reps</p>
         </section>

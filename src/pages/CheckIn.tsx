@@ -131,7 +131,7 @@ export default function CheckInPage() {
   if (saved) {
     const r = saved.result;
     return (
-      <div className="animate-enter mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl">
         <PageHeader title="Your readiness" back={{ to: '/', label: 'Today' }} />
         <Card className="space-y-5">
           <div className="flex items-center gap-4">
@@ -188,7 +188,7 @@ export default function CheckInPage() {
 
   /* ---------------- questions ---------------- */
   return (
-    <div className="animate-enter mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Check-in" subtitle={existing ? 'Update today' : 'Before you train'} back={{ to: '/', label: 'Today' }} />
       <div className="space-y-3">
         <Card className="space-y-5">

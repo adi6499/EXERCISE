@@ -31,7 +31,7 @@ export default function Train() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'routines' ? 'routines' : 'build';
   return (
-    <div className="animate-enter">
+    <div>
       <PageHeader title="Train" />
       <Segmented
         label="Train section"

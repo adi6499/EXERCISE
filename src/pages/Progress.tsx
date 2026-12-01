@@ -32,7 +32,7 @@ export default function Progress() {
   const units = settings.units;
 
   return (
-    <div className="animate-enter">
+    <div>
       <PageHeader
         title="Progress"
         actions={

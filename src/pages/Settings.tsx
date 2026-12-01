@@ -1,5 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { CloudOff, Download, FileJson, FileSpreadsheet, Moon, RefreshCw, Share, Smartphone, Sun, SunMoon, Trash2, Upload, Vibrate, Volume2, MonitorSmartphone } from 'lucide-react';
+import {
+  BellRing,
+  CloudOff,
+  Download,
+  FileJson,
+  FileSpreadsheet,
+  Moon,
+  Ruler,
+  Share,
+  Smartphone,
+  Sun,
+  SunMoon,
+  Target,
+  Timer,
+  Upload,
+  User,
+  Vibrate,
+  Volume2,
+} from 'lucide-react';
 import { db } from '../db/db';
 import { clearAllData, updateSettings } from '../db/repo';
 import { buildBackup, metricsCsv, parseBackupText, restoreBackup, sessionsCsv, type ValidationResult } from '../engine/backup';
@@ -7,7 +25,8 @@ import { useSettings } from '../hooks/data';
 import { applyUpdate, promptInstall, toast, useOnline, usePwa } from '../hooks/app';
 import { downloadFile, isIOS, isStandalone, readFileText } from '../lib/device';
 import { todayKey } from '../lib/dates';
-import { Button, Card, ConfirmDialog, Field, PageHeader, PageLoading, SectionTitle, Segmented, Sheet, Stepper, TextInput, Toggle } from '../components/ui';
+import type { ThemePref, Units } from '../data/types';
+import { Button, ConfirmDialog, Field, Group, IconTile, PageHeader, PageLoading, Row, Sheet, Stepper, TextInput, ToggleRow } from '../components/ui';
 
 const COUNT_LABEL: Record<keyof NonNullable<ValidationResult['data']>, string> = {
   settings: 'settings',
@@ -102,120 +121,117 @@ export default function SettingsPage() {
 
   const ios = isIOS();
   const installed = isStandalone();
+  const saveName = () => {
+    if (name.trim() !== settings.name) void updateSettings({ name: name.trim() }).then(() => toast('Saved', 'good'));
+  };
+  const themes: { v: ThemePref; label: string; icon: React.ReactNode }[] = [
+    { v: 'dark', label: 'Dark', icon: <Moon /> },
+    { v: 'light', label: 'Light', icon: <Sun /> },
+    { v: 'system', label: 'Automatic', icon: <SunMoon /> },
+  ];
+  const units: { v: Units; label: string; sub: string }[] = [
+    { v: 'metric', label: 'Metric', sub: 'Kilograms and centimetres' },
+    { v: 'imperial', label: 'Imperial', sub: 'Pounds and inches' },
+  ];
 
   return (
-    <div className="animate-enter mx-auto max-w-3xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Settings" back={{ to: '/', label: 'Today' }} />
-      <div className="space-y-3">
-        <Card className="space-y-4">
-          <SectionTitle className="-mx-1">Profile</SectionTitle>
-          <Field label="First name" htmlFor="set-name" hint="Used only for the greeting on this device.">
-            <TextInput
+
+      {/* profile card, like the Apple ID row */}
+      <Group>
+        <div className="flex items-center gap-3.5 px-4 py-3">
+          <span className="grid size-[58px] shrink-0 place-items-center rounded-full bg-[#8e8e93] text-[24px] font-semibold text-white" aria-hidden>
+            {settings.name ? settings.name.slice(0, 1).toUpperCase() : <User className="size-7" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <label htmlFor="set-name" className="sr-only">
+              First name
+            </label>
+            <input
               id="set-name"
               value={name}
               maxLength={40}
               autoComplete="given-name"
-              placeholder="Optional"
+              placeholder="Your first name"
               onChange={(e) => setName(e.target.value)}
-              onBlur={() => name.trim() !== settings.name && void updateSettings({ name: name.trim() }).then(() => toast('Saved', 'good'))}
+              onBlur={saveName}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+              className="t-title3 w-full bg-transparent outline-none placeholder:text-ink3"
             />
-          </Field>
-        </Card>
-
-        <Card className="space-y-4">
-          <SectionTitle className="-mx-1">Appearance & units</SectionTitle>
-          <Segmented
-            label="Theme"
-            value={settings.theme}
-            onChange={(v) => void updateSettings({ theme: v })}
-            options={[
-              { value: 'dark', label: <span className="inline-flex items-center gap-1.5"><Moon className="size-4" />Dark</span> },
-              { value: 'light', label: <span className="inline-flex items-center gap-1.5"><Sun className="size-4" />Light</span> },
-              { value: 'system', label: <span className="inline-flex items-center gap-1.5"><SunMoon className="size-4" />Auto</span> },
-            ]}
-          />
-          <Segmented
-            label="Units"
-            value={settings.units}
-            onChange={(v) => void updateSettings({ units: v })}
-            options={[
-              { value: 'metric', label: 'kg · cm' },
-              { value: 'imperial', label: 'lb · in' },
-            ]}
-          />
-        </Card>
-
-        <Card>
-          <SectionTitle className="-mx-1">Workouts</SectionTitle>
-          <div className="divide-y divide-line">
-            <Toggle icon={<Volume2 className="size-5" />} checked={settings.sound} onChange={(v) => void updateSettings({ sound: v })} label="Sounds" description="Soft beeps for rest and timers." />
-            <Toggle icon={<Vibrate className="size-5" />} checked={settings.vibration} onChange={(v) => void updateSettings({ vibration: v })} label="Vibration" description="On phones that support it." />
-            <Toggle icon={<Smartphone className="size-5" />} checked={settings.keepAwake} onChange={(v) => void updateSettings({ keepAwake: v })} label="Keep screen on" description="During a workout." />
-            <div className="flex min-h-12 items-center justify-between gap-3 py-2">
-              <span>
-                <span className="block text-[16px]">Default rest</span>
-                <span className="block text-[13px] text-ink2">For exercises you add to routines.</span>
-              </span>
-              <Stepper label="default rest" value={settings.restSeconds} min={10} max={180} step={5} format={(v) => `${v} s`} onChange={(v) => void updateSettings({ restSeconds: v })} />
-            </div>
+            <p className="t-foot text-ink2">Used only for your greeting, on this device</p>
           </div>
-        </Card>
+        </div>
+      </Group>
 
-        <Card className="space-y-3">
-          <SectionTitle className="-mx-1">App</SectionTitle>
-          <div className="flex items-center gap-3">
-            <MonitorSmartphone className="size-5 shrink-0 text-ink2" aria-hidden />
-            <p className="flex-1 text-[15px]">
-              {installed ? 'Installed — opens like an app.' : pwa.canInstall ? 'Install FitMate for one-tap access and full-screen workouts.' : ios ? 'On iPhone or iPad: tap Share, then “Add to Home Screen”.' : 'Use your browser menu to install or add FitMate to your home screen.'}
-            </p>
-            {pwa.canInstall && !installed && (
-              <Button size="sm" onClick={() => void promptInstall()} icon={<Download className="size-4" />}>
-                Install
-              </Button>
-            )}
-            {ios && !installed && <Share className="size-5 text-blue" aria-hidden />}
-          </div>
-          <div className="flex items-center gap-3">
-            <CloudOff className="size-5 shrink-0 text-ink2" aria-hidden />
-            <p className="flex-1 text-[15px]">
-              {pwa.offlineReady ? 'Ready to work offline.' : import.meta.env.DEV ? 'Offline mode is enabled in the installed (built) app.' : 'Preparing offline mode…'}
-              {!online && ' You are offline right now.'}
-            </p>
-          </div>
-          {pwa.needRefresh && (
-            <Button variant="tinted" onClick={applyUpdate} icon={<RefreshCw className="size-4" />}>
-              Update to the new version
-            </Button>
-          )}
-        </Card>
+      <Group header="Appearance">
+        {themes.map((t) => (
+          <Row key={t.v} icon={t.icon} tone={t.v === 'dark' ? 'blue' : t.v === 'light' ? 'orange' : 'purple'} label={t.label} checked={settings.theme === t.v} onClick={() => void updateSettings({ theme: t.v })} />
+        ))}
+      </Group>
 
-        <Card className="space-y-3">
-          <SectionTitle className="-mx-1">Your data</SectionTitle>
-          <p className="px-1 text-[14px] text-ink2">
-            Everything is stored only on this device{storage ? ` (${storage})` : ''}. Download a backup regularly — and before clearing your browser data or changing phones.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Button variant="secondary" onClick={() => void exportJson()} icon={<FileJson className="size-5" />}>
-              Download backup (.json)
-            </Button>
-            <Button variant="secondary" onClick={() => fileRef.current?.click()} icon={<Upload className="size-5" />}>
-              Restore from backup
-            </Button>
-            <Button variant="secondary" onClick={() => void exportCsv('body')} icon={<FileSpreadsheet className="size-5" />}>
-              Body & activity (.csv)
-            </Button>
-            <Button variant="secondary" onClick={() => void exportCsv('workouts')} icon={<FileSpreadsheet className="size-5" />}>
-              Workouts (.csv)
-            </Button>
-          </div>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} aria-label="Choose backup file" />
-          <Button variant="danger" block onClick={() => setClearOpen(true)} icon={<Trash2 className="size-5" />}>
-            Clear all data
-          </Button>
-        </Card>
+      <Group header="Units">
+        {units.map((u) => (
+          <Row key={u.v} icon={<Ruler />} tone="teal" label={u.label} sub={u.sub} checked={settings.units === u.v} onClick={() => void updateSettings({ units: u.v })} />
+        ))}
+      </Group>
 
-        <p className="px-4 pb-6 text-center text-[12px] leading-relaxed text-ink3">
-          FitMate 1.0 · No account, no tracking, no ads. FitMate gives general fitness guidance, not medical advice. Check with a doctor before starting if you have a health condition, are pregnant, or are returning from injury.
+      <Group header="Workouts" footer="Sounds and vibration mark the end of rests and timers. Vibration works on Android phones.">
+        <ToggleRow icon={<Volume2 />} tone="pink" label="Sounds" checked={settings.sound} onChange={(v) => void updateSettings({ sound: v })} />
+        <ToggleRow icon={<Vibrate />} tone="purple" label="Vibration" checked={settings.vibration} onChange={(v) => void updateSettings({ vibration: v })} />
+        <ToggleRow icon={<Smartphone />} tone="blue" label="Keep Screen On" checked={settings.keepAwake} onChange={(v) => void updateSettings({ keepAwake: v })} />
+        <Row
+          icon={<Timer />}
+          tone="orange"
+          label="Default Rest"
+          right={<Stepper label="default rest" value={settings.restSeconds} min={10} max={180} step={5} format={(v) => `${v} s`} onChange={(v) => void updateSettings({ restSeconds: v })} />}
+        />
+        <Row icon={<Target />} tone="accent" label="Goals" to="/goals" />
+      </Group>
+
+      <Group
+        header="App"
+        footer={
+          installed
+            ? 'FitMate is installed and opens like an app.'
+            : ios
+              ? 'On iPhone or iPad: tap Share, then “Add to Home Screen”.'
+              : 'Install FitMate for one-tap access and full-screen workouts.'
+        }
+      >
+        {pwa.canInstall && !installed ? (
+          <Row icon={<Download />} tone="blue" label="Install FitMate" action onClick={() => void promptInstall()} />
+        ) : (
+          <Row icon={ios ? <Share /> : <Download />} tone="blue" label="Install" value={installed ? 'Installed' : ios ? 'Share › Add to Home Screen' : 'Browser menu'} />
+        )}
+        <Row
+          icon={<CloudOff />}
+          tone="gray"
+          label="Offline"
+          value={!online ? 'Offline now' : pwa.offlineReady ? 'Ready' : import.meta.env.DEV ? 'In built app' : 'Preparing…'}
+        />
+        {pwa.needRefresh && <Row icon={<BellRing />} tone="red" label="Update to the new version" action onClick={applyUpdate} />}
+      </Group>
+
+      <Group header="Your data" footer={`Everything is stored only on this device${storage ? ` (${storage})` : ''}. Download a backup regularly — and before clearing browser data or changing phones.`}>
+        <Row icon={<FileJson />} tone="accent" label="Download Backup" action onClick={() => void exportJson()} />
+        <Row icon={<Upload />} tone="blue" label="Restore from Backup" action onClick={() => fileRef.current?.click()} />
+        <Row icon={<FileSpreadsheet />} tone="teal" label="Export Body & Activity" sub="CSV for spreadsheets" action onClick={() => void exportCsv('body')} />
+        <Row icon={<FileSpreadsheet />} tone="teal" label="Export Workouts" sub="CSV for spreadsheets" action onClick={() => void exportCsv('workouts')} />
+      </Group>
+      <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} aria-label="Choose backup file" />
+
+      <Group>
+        <Row label="Clear All Data" destructive onClick={() => setClearOpen(true)} />
+      </Group>
+
+      <div className="flex flex-col items-center px-6 pb-8 text-center">
+        <IconTile tone="accent">
+          <Target />
+        </IconTile>
+        <p className="t-foot mt-2 font-semibold text-ink2">FitMate 1.0</p>
+        <p className="t-cap mt-1 max-w-md text-ink3">
+          No account, no tracking, no ads. FitMate gives general fitness guidance, not medical advice. Check with a doctor before starting if you have a health condition, are pregnant, or are returning from injury.
         </p>
       </div>
 
@@ -242,13 +258,13 @@ export default function SettingsPage() {
         }
       >
         {restore?.ok ? (
-          <div className="space-y-3 text-[15px]">
+          <div className="t-sub space-y-3">
             {restore.exportedAt && <p className="text-ink2">Made {new Date(restore.exportedAt).toLocaleString()}</p>}
             <ul className="grid grid-cols-2 gap-2">
               {(Object.keys(restore.counts) as (keyof typeof COUNT_LABEL)[])
                 .filter((k) => restore.counts[k] > 0)
                 .map((k) => (
-                  <li key={k} className="rounded-[12px] bg-card2 px-3 py-2">
+                  <li key={k} className="rounded-[10px] bg-card2 px-3 py-2">
                     <span className="tabular font-semibold">{restore.counts[k]}</span> <span className="text-ink2">{COUNT_LABEL[k]}</span>
                   </li>
                 ))}
@@ -257,7 +273,7 @@ export default function SettingsPage() {
             <p className="text-ink2">Everything currently on this device will be replaced. Consider downloading a backup of it first.</p>
           </div>
         ) : (
-          <p className="text-[15px] text-ink2">{restore?.error}</p>
+          <p className="t-sub text-ink2">{restore?.error}</p>
         )}
       </Sheet>
 

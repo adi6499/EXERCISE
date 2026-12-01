@@ -64,9 +64,9 @@ export default function Library() {
   const activeFilters = (st.difficulty !== 'all' ? 1 : 0) + (st.bodyweightOnly ? 1 : 0) + (st.favoritesOnly ? 1 : 0);
 
   return (
-    <div className="animate-enter">
+    <div>
       <PageHeader title="Library" subtitle={`${EXERCISES.length} exercises · works offline`} />
-      <div className="sticky top-0 z-20 -mx-4 bg-canvas/95 px-4 pb-3 pt-safe sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="sticky top-[calc(2.75rem+env(safe-area-inset-top))] z-20 -mx-4 bg-canvas px-4 pb-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="flex gap-2 pt-1">
           <TextInput
             className="flex-1"
@@ -216,7 +216,7 @@ export function ExerciseDetail() {
   }
 
   return (
-    <div className="animate-enter">
+    <div>
       <PageHeader
         title={ex.name}
         back={{ to: '/library', label: 'Library' }}

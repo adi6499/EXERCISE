@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Footprints, Ruler, Scale } from 'lucide-react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { ChevronsUpDown, Clock, Dumbbell, Feather, Footprints, Layers, RefreshCcw, Ruler, Scale, CalendarCheck, PersonStanding } from 'lucide-react';
 import { useGoals, useMetrics, useSettings } from '../hooks/data';
 import { updateGoals } from '../db/repo';
 import { EQUIPMENT_LABEL, FOCUS_LABEL, OPTIONAL_EQUIPMENT } from '../data/catalog';
-import { DURATIONS, type Equipment, type Focus, type Goals as GoalsT } from '../data/types';
+import { DURATIONS, type Focus, type Goals as GoalsT, type Level } from '../data/types';
 import { latest } from '../engine/stats';
-import { displayLength, displayWeight, fmtLength, fmtWeight, lengthRange, lengthUnit, storeLength, storeWeight, weightRange, weightUnit } from '../lib/units';
-import { fmtNumber } from '../lib/units';
+import { displayLength, displayWeight, fmtLength, fmtWeight, lengthRange, lengthUnit, storeLength, storeWeight, weightRange, weightUnit, fmtNumber } from '../lib/units';
 import { toast } from '../hooks/app';
-import { Card, Chip, Field, PageHeader, PageLoading, SectionTitle, Segmented, Stepper, TextInput, Toggle } from '../components/ui';
+import { Group, PageHeader, PageLoading, Row, Stepper, ToggleRow, cx, type Tone } from '../components/ui';
 
 /** Changes save as you go — no save button to forget. */
 export default function Goals() {
@@ -19,144 +18,171 @@ export default function Goals() {
   return <GoalsForm goals={goals} units={settings.units} currentWeight={latest(metrics, 'weight')?.weight} currentWaist={latest(metrics, 'waist')?.waist} />;
 }
 
+const LEVELS: { v: Level; label: string; sub: string }[] = [
+  { v: 'beginner', label: 'Beginner', sub: 'New to training or coming back after a break' },
+  { v: 'intermediate', label: 'Intermediate', sub: 'Training regularly for a few months' },
+  { v: 'advanced', label: 'Advanced', sub: 'Consistent training for a year or more' },
+];
+
 function GoalsForm({ goals, units, currentWeight, currentWaist }: { goals: GoalsT; units: 'metric' | 'imperial'; currentWeight?: number; currentWaist?: number }) {
-  const save = (patch: Partial<GoalsT>, quiet = false) =>
+  const [errors, setErrors] = useState<{ weight?: string; waist?: string }>({});
+  const save = (patch: Partial<GoalsT>, quiet = true) =>
     updateGoals(patch).then(
       () => !quiet && toast('Saved', 'good'),
       () => toast('Could not save', 'error'),
     );
 
   return (
-    <div className="animate-enter mx-auto max-w-3xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Goals" back={{ to: '/', label: 'Today' }} />
-      <div className="space-y-3">
-        <Card className="space-y-4">
-          <SectionTitle className="-mx-1">Body targets</SectionTitle>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TargetField
-              icon={<Scale className="size-4" />}
-              label="Target weight"
-              unit={weightUnit(units)}
-              range={weightRange(units)}
-              stored={goals.targetWeight}
-              toDisplay={(v) => displayWeight(v, units)}
-              toStore={(v) => storeWeight(v, units)}
-              current={currentWeight != null ? `Now ${fmtWeight(currentWeight, units)}` : 'Log your weight to see progress'}
-              onSave={(v) => save({ targetWeight: v })}
-            />
-            <TargetField
-              icon={<Ruler className="size-4" />}
-              label="Target waist"
-              unit={lengthUnit(units)}
-              range={lengthRange(units)}
-              stored={goals.targetWaist}
-              toDisplay={(v) => displayLength(v, units)}
-              toStore={(v) => storeLength(v, units)}
-              current={currentWaist != null ? `Now ${fmtLength(currentWaist, units)}` : 'Log your waist to see progress'}
-              onSave={(v) => save({ targetWaist: v })}
-            />
-          </div>
-          <p className="px-1 text-[13px] text-ink3">Aim for slow, steady change — around 0.25–0.5 kg (½–1 lb) a week is sustainable for most people.</p>
-        </Card>
 
-        <Card className="space-y-4">
-          <SectionTitle className="-mx-1">Activity</SectionTitle>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[16px]">Workouts per week</p>
-              <p className="text-[13px] text-ink2">Recovery days you log count towards it.</p>
-            </div>
-            <Stepper label="workouts per week" value={goals.workoutsPerWeek} min={1} max={7} onChange={(v) => void save({ workoutsPerWeek: v }, true)} />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-1.5 text-[16px]">
-              <Footprints className="size-4 text-ink2" aria-hidden /> Daily steps
-            </p>
-            <Stepper label="daily steps" value={goals.dailySteps} min={1000} max={30000} step={500} format={(v) => fmtNumber(v)} onChange={(v) => void save({ dailySteps: v }, true)} />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[16px]">Daily skipping</p>
-            <Stepper label="daily skips" value={goals.dailySkips ?? 0} min={0} max={5000} step={50} format={(v) => (v ? fmtNumber(v) : 'Off')} onChange={(v) => void save({ dailySkips: v || undefined }, true)} />
-          </div>
-        </Card>
+      <Group
+        header="Body targets"
+        footer={
+          errors.weight || errors.waist ? (
+            <span className="text-red">{errors.weight ?? errors.waist}</span>
+          ) : (
+            <>
+              {currentWeight != null ? `Now ${fmtWeight(currentWeight, units)}` : 'Log your weight to see progress'}
+              {currentWaist != null ? ` · waist ${fmtLength(currentWaist, units)}` : ''}. Slow and steady — about ¼–½ kg (½–1 lb) a week — lasts.
+            </>
+          )
+        }
+      >
+        <TargetRow
+          icon={<Scale />}
+          tone="purple"
+          label="Target Weight"
+          unit={weightUnit(units)}
+          range={weightRange(units)}
+          stored={goals.targetWeight}
+          toDisplay={(v) => displayWeight(v, units)}
+          toStore={(v) => storeWeight(v, units)}
+          onError={(e) => setErrors((s) => ({ ...s, weight: e }))}
+          onSave={(v) => save({ targetWeight: v }, false)}
+        />
+        <TargetRow
+          icon={<Ruler />}
+          tone="orange"
+          label="Target Waist"
+          unit={lengthUnit(units)}
+          range={lengthRange(units)}
+          stored={goals.targetWaist}
+          toDisplay={(v) => displayLength(v, units)}
+          toStore={(v) => storeLength(v, units)}
+          onError={(e) => setErrors((s) => ({ ...s, waist: e }))}
+          onSave={(v) => save({ targetWaist: v }, false)}
+        />
+      </Group>
 
-        <Card className="space-y-4">
-          <SectionTitle className="-mx-1">Training</SectionTitle>
-          <div>
-            <p className="mb-1.5 px-1 text-[13px] font-medium text-ink2">Fitness level</p>
-            <Segmented
-              label="Fitness level"
-              value={goals.level}
-              onChange={(v) => void save({ level: v }, true)}
-              options={[
-                { value: 'beginner', label: 'Beginner' },
-                { value: 'intermediate', label: 'Intermediate' },
-                { value: 'advanced', label: 'Advanced' },
-              ]}
-            />
-          </div>
-          <div>
-            <p className="mb-1.5 px-1 text-[13px] font-medium text-ink2">Usual workout length</p>
-            <Segmented label="Usual workout length" value={goals.preferredDuration} onChange={(v) => void save({ preferredDuration: v }, true)} options={DURATIONS.map((d) => ({ value: d, label: `${d} min` }))} />
-          </div>
-          <div>
-            <p className="mb-1.5 px-1 text-[13px] font-medium text-ink2">Usual focus</p>
-            <div className="flex flex-wrap gap-2">
-              {(Object.keys(FOCUS_LABEL) as Focus[]).map((f) => (
-                <Chip key={f} selected={goals.focus === f} onClick={() => void save({ focus: f }, true)}>
-                  {FOCUS_LABEL[f]}
-                </Chip>
-              ))}
-            </div>
-          </div>
-          <div className="divide-y divide-line">
-            <Toggle checked={goals.bodyweightOnly} onChange={(v) => void save({ bodyweightOnly: v }, true)} label="Bodyweight only" description="Workouts use no equipment by default." />
-            <Toggle checked={goals.lowImpact} onChange={(v) => void save({ lowImpact: v }, true)} label="Low impact" description="Leave out jumping and running in place." />
-          </div>
-          <div>
-            <p className="mb-1.5 px-1 text-[13px] font-medium text-ink2">Equipment I have</p>
-            <div className="flex flex-wrap gap-2">
-              {OPTIONAL_EQUIPMENT.map((e: Equipment) => (
-                <Chip
-                  key={e}
-                  selected={goals.equipment.includes(e)}
-                  onClick={() => void save({ equipment: goals.equipment.includes(e) ? goals.equipment.filter((x) => x !== e) : [...goals.equipment, e] }, true)}
-                >
-                  {EQUIPMENT_LABEL[e]}
-                </Chip>
-              ))}
-            </div>
-            <p className="mt-2 px-1 text-[13px] text-ink3">A mat, chair, wall, step and towel are always assumed. Turn off “Bodyweight only” to use your equipment.</p>
-          </div>
-        </Card>
-      </div>
+      <Group header="Activity" footer="Recovery days you log count towards your weekly workouts, so resting never breaks your streak.">
+        <Row icon={<CalendarCheck />} tone="accent" label="Weekly Workouts" right={<Stepper label="workouts per week" value={goals.workoutsPerWeek} min={1} max={7} onChange={(v) => void save({ workoutsPerWeek: v })} />} />
+        <Row icon={<Footprints />} tone="pink" label="Daily Steps" right={<Stepper label="daily steps" value={goals.dailySteps} min={1000} max={30000} step={500} format={(v) => fmtNumber(v)} onChange={(v) => void save({ dailySteps: v })} />} />
+        <Row
+          icon={<RefreshCcw />}
+          tone="teal"
+          label="Daily Skipping"
+          right={<Stepper label="daily skips" value={goals.dailySkips ?? 0} min={0} max={5000} step={50} format={(v) => (v ? fmtNumber(v) : 'Off')} onChange={(v) => void save({ dailySkips: v || undefined })} />}
+        />
+      </Group>
+
+      <Group header="Fitness level">
+        {LEVELS.map((l) => (
+          <Row key={l.v} label={l.label} sub={l.sub} checked={goals.level === l.v} onClick={() => void save({ level: l.v })} />
+        ))}
+      </Group>
+
+      <Group header="Workouts" footer="Today's suggested workout uses these. You can change them for any single workout on the Train tab.">
+        <SelectRow
+          icon={<Clock />}
+          tone="blue"
+          label="Usual Length"
+          value={String(goals.preferredDuration)}
+          options={DURATIONS.map((d) => ({ value: String(d), label: `${d} min` }))}
+          onChange={(v) => void save({ preferredDuration: Number(v) as GoalsT['preferredDuration'] })}
+        />
+        <SelectRow
+          icon={<Layers />}
+          tone="purple"
+          label="Usual Focus"
+          value={goals.focus}
+          options={(Object.keys(FOCUS_LABEL) as Focus[]).map((f) => ({ value: f, label: FOCUS_LABEL[f] }))}
+          onChange={(v) => void save({ focus: v as Focus })}
+        />
+        <ToggleRow icon={<PersonStanding />} tone="accent" label="Bodyweight Only" sub="No equipment by default" checked={goals.bodyweightOnly} onChange={(v) => void save({ bodyweightOnly: v })} />
+        <ToggleRow icon={<Feather />} tone="orange" label="Low Impact" sub="No jumping or running in place" checked={goals.lowImpact} onChange={(v) => void save({ lowImpact: v })} />
+      </Group>
+
+      <Group header="Equipment I have" footer="A mat, chair, wall, step and towel are always assumed. Turn off “Bodyweight Only” to use your equipment.">
+        {OPTIONAL_EQUIPMENT.map((e) => (
+          <Row
+            key={e}
+            icon={<Dumbbell />}
+            tone="gray"
+            label={EQUIPMENT_LABEL[e]}
+            checked={goals.equipment.includes(e)}
+            onClick={() => void save({ equipment: goals.equipment.includes(e) ? goals.equipment.filter((x) => x !== e) : [...goals.equipment, e] })}
+          />
+        ))}
+      </Group>
     </div>
   );
 }
 
-function TargetField({
+/** Row with a native picker (opens the phone's own wheel / menu). */
+function SelectRow({ icon, tone, label, value, options, onChange }: { icon: ReactNode; tone: Tone; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+  const id = useId();
+  const current = options.find((o) => o.value === value)?.label ?? value;
+  return (
+    <Row
+      icon={icon}
+      tone={tone}
+      label={label}
+      htmlFor={id}
+      chevron={false}
+      right={
+        <span className="relative flex items-center gap-1 text-[17px] text-ink2">
+          {current}
+          <ChevronsUpDown className="size-4 text-ink3" aria-hidden />
+          <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label={label}>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
+      }
+    />
+  );
+}
+
+function TargetRow({
   icon,
+  tone,
   label,
   unit,
   range,
   stored,
   toDisplay,
   toStore,
-  current,
   onSave,
+  onError,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
+  tone: Tone;
   label: string;
   unit: string;
   range: [number, number];
   stored?: number;
   toDisplay: (v: number) => number | undefined;
   toStore: (v: number) => number;
-  current: string;
   onSave: (v: number | undefined) => Promise<unknown>;
+  onError: (e?: string) => void;
 }) {
+  const id = useId();
   const [text, setText] = useState(stored != null ? String(toDisplay(stored)) : '');
-  const [error, setError] = useState('');
+  const [bad, setBad] = useState(false);
   useEffect(() => {
     setText(stored != null ? String(toDisplay(stored)) : '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,46 +190,46 @@ function TargetField({
   const commit = () => {
     const t = text.trim().replace(',', '.');
     if (!t) {
-      setError('');
+      setBad(false);
+      onError(undefined);
       if (stored != null) void onSave(undefined);
       return;
     }
     const n = Number(t);
     if (!Number.isFinite(n) || n < range[0] || n > range[1]) {
-      setError(`Enter a value between ${range[0]} and ${range[1]}`);
+      setBad(true);
+      onError(`${label} should be between ${range[0]} and ${range[1]} ${unit}`);
       return;
     }
-    setError('');
+    setBad(false);
+    onError(undefined);
     const v = toStore(n);
     if (stored == null || Math.abs(v - stored) > 0.01) void onSave(v);
   };
-  const id = `target-${label.replace(/\s/g, '')}`;
   return (
-    <Field
-      label={
-        <span className="flex items-center gap-1.5">
-          {icon}
-          {label}
+    <Row
+      icon={icon}
+      tone={tone}
+      label={label}
+      htmlFor={id}
+      chevron={false}
+      right={
+        <span className="flex items-baseline gap-1">
+          <input
+            id={id}
+            inputMode="decimal"
+            enterKeyHint="done"
+            placeholder="None"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            aria-invalid={bad || undefined}
+            className={cx('tabular w-20 bg-transparent text-right text-[17px] outline-none placeholder:text-ink3', bad ? 'text-red' : 'text-ink2 focus:text-ink')}
+          />
+          <span className="text-[17px] text-ink2">{unit}</span>
         </span>
       }
-      htmlFor={id}
-      error={error}
-      hint={current}
-    >
-      <TextInput
-        id={id}
-        inputMode="decimal"
-        enterKeyHint="done"
-        placeholder="No target"
-        value={text}
-        suffix={unit}
-        invalid={!!error}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-        }}
-      />
-    </Field>
+    />
   );
 }

@@ -1,6 +1,6 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { BookOpen, CalendarDays, ChartLine, Dumbbell, House, Play, RefreshCw, Settings as SettingsIcon, Target, WifiOff } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useActiveWorkout } from '../hooks/data';
 import { applyUpdate, dismissToast, useOnline, usePwa, useToasts } from '../hooks/app';
 import { cx } from './ui';
@@ -13,6 +13,7 @@ const MAIN = [
   { to: '/progress', label: 'Progress', icon: ChartLine },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
 ];
+const TAB_ROOTS = ['/', '/train', '/library', '/progress', '/calendar', '/goals', '/settings'];
 const EXTRA = [
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
@@ -23,7 +24,19 @@ export function Layout() {
   const active = useActiveWorkout();
   const navigate = useNavigate();
 
+  const navType = useNavigationType();
+  const prevPath = useRef(pathname);
+  const transition = useMemo(() => {
+    const from = prevPath.current;
+    if (from === pathname) return '';
+    const root = (p: string) => '/' + (p.split('/')[1] ?? '');
+    // switching tabs: a quick cross-fade; drilling in: slide from the right; going back: from the left
+    if (TAB_ROOTS.includes(pathname) && root(from) !== root(pathname)) return 'page-tab';
+    return navType === 'POP' ? 'page-pop' : 'page-push';
+  }, [pathname, navType]);
+
   useEffect(() => {
+    prevPath.current = pathname;
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -71,7 +84,9 @@ export function Layout() {
       </nav>
 
       <main id="main" className="px-safe mx-auto w-full max-w-[1200px] mb-tabbar sm:px-6 lg:px-10">
-        <Outlet />
+        <div key={pathname} className={transition}>
+          <Outlet />
+        </div>
       </main>
 
       {/* Resume pill for phones */}

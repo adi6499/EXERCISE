@@ -55,7 +55,7 @@ export default function Calendar() {
   const monthSessions = sessions.filter((s) => s.date >= month && s.date <= monthEnd);
 
   return (
-    <div className="animate-enter">
+    <div>
       <PageHeader title="Calendar" />
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
         <Card className="p-3 sm:p-5">
