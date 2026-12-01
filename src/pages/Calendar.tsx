@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, BedDouble, ChevronLeft, ChevronRight, CircleSlash, Coffee, HeartPulse, Scale, X } from 'lucide-react';
-import { useActivity, useCheckIns, useDayLogs, useMetrics, useSessions, useSettings } from '../hooks/data';
+import { Activity, BedDouble, ChevronLeft, ChevronRight, CircleSlash, Coffee, HeartPulse, Scale, Wind, X } from 'lucide-react';
+import { useActivity, useCheckIns, useDayLogs, useMetrics, useMindSessions, useSessions, useSettings } from '../hooks/data';
 import { clearDayMark, setDayMark } from '../db/repo';
 import { countsAsWorkout, summarize } from '../engine/stats';
 import type { DayMark } from '../data/types';
@@ -20,6 +20,7 @@ export default function Calendar() {
   const activity = useActivity();
   const checkIns = useCheckIns();
   const settings = useSettings();
+  const mindSessions = useMindSessions();
   const navigate = useNavigate();
   const today = todayKey();
   const [month, setMonth] = useState(startOfMonth(today));
@@ -37,8 +38,13 @@ export default function Calendar() {
     return map;
   }, [sessions]);
   const marks = useMemo(() => new Map((dayLogs ?? []).map((d) => [d.date, d])), [dayLogs]);
+  const mindByDay = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of mindSessions ?? []) m.set(s.date, (m.get(s.date) ?? 0) + s.durationSec);
+    return m;
+  }, [mindSessions]);
 
-  if (!sessions || !dayLogs || !metrics || !activity || !checkIns || !settings) return <PageLoading />;
+  if (!sessions || !dayLogs || !metrics || !activity || !checkIns || !settings || !mindSessions) return <PageLoading />;
   const units = settings.units;
 
   const gridStart = startOfWeek(month);
@@ -102,6 +108,7 @@ export default function Calendar() {
                     {info?.partial ? <span className="size-1.5 rounded-full bg-orange" /> : null}
                     {mark?.mark === 'recovery' || mark?.mark === 'rest' ? <span className="size-1.5 rounded-full bg-purple" /> : null}
                     {mark?.mark === 'skipped' ? <span className="size-1.5 rounded-full bg-ink3" /> : null}
+                    {mindByDay.has(d) ? <span className="size-1.5 rounded-full bg-teal" /> : null}
                   </span>
                 </button>
               );
@@ -112,6 +119,7 @@ export default function Calendar() {
             <Legend color="bg-orange" label="Partial" />
             <Legend color="bg-purple" label="Recovery / rest" />
             <Legend color="bg-ink3" label="Skipped" />
+            <Legend color="bg-teal" label="Mindful" />
           </div>
         </Card>
 
@@ -182,6 +190,7 @@ export default function Calendar() {
             checkIn={checkIns.find((c) => c.date === day)}
             metric={metrics.find((m) => m.date === day)}
             steps={activity.find((a) => a.date === day)}
+            mindSeconds={mindByDay.get(day)}
             units={units}
           />
         )}
@@ -216,6 +225,7 @@ function DayDetail({
   checkIn,
   metric,
   steps,
+  mindSeconds,
   units,
 }: {
   day: string;
@@ -225,6 +235,7 @@ function DayDetail({
   checkIn?: NonNullable<ReturnType<typeof useCheckIns>>[number];
   metric?: NonNullable<ReturnType<typeof useMetrics>>[number];
   steps?: NonNullable<ReturnType<typeof useActivity>>[number];
+  mindSeconds?: number;
   units: 'metric' | 'imperial';
 }) {
   const navigate = useNavigate();
@@ -234,7 +245,7 @@ function DayDetail({
     toast(m ? `Marked as ${m === 'recovery' ? 'recovery day' : m === 'rest' ? 'rest day' : 'skipped'}` : 'Mark cleared');
     onClose();
   };
-  const nothing = !sessions.length && !mark && !checkIn && !metric && !steps;
+  const nothing = !sessions.length && !mark && !checkIn && !metric && !steps && !mindSeconds;
   return (
     <div className="space-y-4">
       {sessions.map((s) => (
@@ -275,6 +286,12 @@ function DayDetail({
           </p>
         </div>
       )}
+      {mindSeconds ? (
+        <div className="flex items-center gap-3 rounded-[16px] bg-card2 p-3">
+          <Wind className="size-5 shrink-0 text-teal" aria-hidden />
+          <p className="text-[15px]">{Math.max(1, Math.round(mindSeconds / 60))} mindful minute{Math.round(mindSeconds / 60) === 1 ? '' : 's'}</p>
+        </div>
+      ) : null}
       {nothing && <p className="text-[15px] text-ink2">Nothing logged on this day.</p>}
       <div>
         <p className="mb-2 px-1 text-[13px] font-medium text-ink2">Mark this day</p>

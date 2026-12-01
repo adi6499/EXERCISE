@@ -6,6 +6,9 @@ import type {
   DailyActivity,
   DayMark,
   Goals,
+  JournalEntry,
+  MindSession,
+  MoodEntry,
   Routine,
   Settings,
   WorkoutSession,
@@ -184,12 +187,42 @@ export async function clearActive(): Promise<void> {
   await db.active.delete('active');
 }
 
+/* ---------------- mind ---------------- */
+
+export async function saveMindSession(m: Omit<MindSession, 'id'>): Promise<number> {
+  return db.mindSessions.add(m as MindSession);
+}
+
+export async function updateMindSession(id: number, patch: Partial<MindSession>): Promise<void> {
+  await db.mindSessions.update(id, patch);
+}
+
+export async function deleteMindSession(id: number): Promise<void> {
+  await db.mindSessions.delete(id);
+}
+
+export async function saveMood(m: Omit<MoodEntry, 'id'>): Promise<number> {
+  return db.moods.add(m as MoodEntry);
+}
+
+export async function deleteMood(id: number): Promise<void> {
+  await db.moods.delete(id);
+}
+
+export async function saveJournal(j: Omit<JournalEntry, 'id'>): Promise<number> {
+  return db.journal.add(j as JournalEntry);
+}
+
+export async function deleteJournal(id: number): Promise<void> {
+  await db.journal.delete(id);
+}
+
 /* ---------------- everything ---------------- */
 
 export async function clearAllData(): Promise<void> {
   await db.transaction(
     'rw',
-    [db.settings, db.goals, db.bodyMetrics, db.activity, db.checkIns, db.sessions, db.routines, db.dayLogs, db.active],
+    [db.settings, db.goals, db.bodyMetrics, db.activity, db.checkIns, db.sessions, db.routines, db.dayLogs, db.active, db.mindSessions, db.moods, db.journal],
     async () => {
       await Promise.all([
         db.settings.clear(),
@@ -201,6 +234,9 @@ export async function clearAllData(): Promise<void> {
         db.routines.clear(),
         db.dayLogs.clear(),
         db.active.clear(),
+        db.mindSessions.clear(),
+        db.moods.clear(),
+        db.journal.clear(),
       ]);
     },
   );

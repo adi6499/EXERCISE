@@ -17,13 +17,15 @@ import {
   User,
   Vibrate,
   Volume2,
+  Wind,
+  MessageCircle,
 } from 'lucide-react';
 import { db } from '../db/db';
 import { clearAllData, updateSettings } from '../db/repo';
 import { buildBackup, metricsCsv, parseBackupText, restoreBackup, sessionsCsv, type ValidationResult } from '../engine/backup';
 import { useSettings } from '../hooks/data';
 import { applyUpdate, promptInstall, toast, useOnline, usePwa } from '../hooks/app';
-import { downloadFile, isIOS, isStandalone, readFileText } from '../lib/device';
+import { canSpeak, downloadFile, isIOS, isStandalone, readFileText } from '../lib/device';
 import { todayKey } from '../lib/dates';
 import type { ThemePref, Units } from '../data/types';
 import { Button, ConfirmDialog, Field, Group, IconTile, PageHeader, PageLoading, Row, Sheet, Stepper, TextInput, ToggleRow } from '../components/ui';
@@ -37,6 +39,9 @@ const COUNT_LABEL: Record<keyof NonNullable<ValidationResult['data']>, string> =
   sessions: 'workouts',
   routines: 'routines',
   dayLogs: 'calendar marks',
+  mindSessions: 'calm sessions',
+  moods: 'mood check-ins',
+  journal: 'gratitude notes',
 };
 
 export default function SettingsPage() {
@@ -187,6 +192,11 @@ export default function SettingsPage() {
           right={<Stepper label="default rest" value={settings.restSeconds} min={10} max={180} step={5} format={(v) => `${v} s`} onChange={(v) => void updateSettings({ restSeconds: v })} />}
         />
         <Row icon={<Target />} tone="accent" label="Goals" to="/goals" />
+      </Group>
+
+      <Group header="Mind" footer="Voice guidance uses your device's built-in voice and works offline on most phones.">
+        {canSpeak() && <ToggleRow icon={<MessageCircle />} tone="purple" label="Voice Guidance" checked={!!settings.voice} onChange={(v) => void updateSettings({ voice: v })} />}
+        <Row icon={<Wind />} tone="teal" label="Breathing & Relaxation" to="/mind" />
       </Group>
 
       <Group

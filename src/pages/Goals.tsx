@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { ChevronsUpDown, Clock, Dumbbell, Feather, Footprints, Layers, RefreshCcw, Ruler, Scale, CalendarCheck, PersonStanding } from 'lucide-react';
+import { ChevronsUpDown, Clock, Dumbbell, Feather, Footprints, Layers, RefreshCcw, Ruler, Scale, CalendarCheck, PersonStanding, Wind } from 'lucide-react';
 import { useGoals, useMetrics, useSettings } from '../hooks/data';
 import { updateGoals } from '../db/repo';
 import { EQUIPMENT_LABEL, FOCUS_LABEL, OPTIONAL_EQUIPMENT } from '../data/catalog';
@@ -83,6 +83,12 @@ function GoalsForm({ goals, units, currentWeight, currentWaist }: { goals: Goals
           tone="teal"
           label="Daily Skipping"
           right={<Stepper label="daily skips" value={goals.dailySkips ?? 0} min={0} max={5000} step={50} format={(v) => (v ? fmtNumber(v) : 'Off')} onChange={(v) => void save({ dailySkips: v || undefined })} />}
+        />
+        <Row
+          icon={<Wind />}
+          tone="teal"
+          label="Mindful Minutes"
+          right={<Stepper label="daily mindful minutes" value={goals.mindfulMinutes ?? 5} min={1} max={60} step={1} format={(v) => `${v} min`} onChange={(v) => void save({ mindfulMinutes: v })} />}
         />
       </Group>
 

@@ -7,6 +7,9 @@ import type {
   DailyActivity,
   DayLog,
   Goals,
+  JournalEntry,
+  MindSession,
+  MoodEntry,
   Routine,
   Settings,
   WorkoutSession,
@@ -65,4 +68,16 @@ export function useRoutine(id: number | undefined): Routine | null | undefined {
 
 export function useActiveWorkout(): ActiveWorkout | null | undefined {
   return useLiveQuery(async () => (await db.active.get('active')) ?? null, []);
+}
+
+export function useMindSessions(): MindSession[] | undefined {
+  return useLiveQuery(() => db.mindSessions.orderBy('startedAt').reverse().toArray(), []);
+}
+
+export function useMoods(): MoodEntry[] | undefined {
+  return useLiveQuery(() => db.moods.orderBy('createdAt').reverse().toArray(), []);
+}
+
+export function useJournal(): JournalEntry[] | undefined {
+  return useLiveQuery(() => db.journal.orderBy('createdAt').reverse().toArray(), []);
 }

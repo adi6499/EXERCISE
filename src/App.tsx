@@ -17,6 +17,9 @@ const Progress = lazy(() => import('./pages/Progress'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Goals = lazy(() => import('./pages/Goals'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Mind = lazy(() => import('./pages/Mind'));
+const MindStart = lazy(() => import('./pages/Mind').then((m) => ({ default: m.MindStart })));
+const Calm = lazy(() => import('./pages/Calm'));
 
 const page = (el: ReactNode) => <Suspense fallback={<PageLoading />}>{el}</Suspense>;
 
@@ -58,6 +61,11 @@ const router = createHashRouter([
     errorElement: <RouteError />,
   },
   {
+    path: '/calm/:id',
+    element: page(<Calm />),
+    errorElement: <RouteError />,
+  },
+  {
     path: '/',
     element: <Layout />,
     errorElement: <RouteError />,
@@ -73,6 +81,8 @@ const router = createHashRouter([
       { path: 'calendar', element: page(<Calendar />) },
       { path: 'goals', element: page(<Goals />) },
       { path: 'settings', element: page(<Settings />) },
+      { path: 'mind', element: page(<Mind />) },
+      { path: 'mind/:id', element: page(<MindStart />) },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

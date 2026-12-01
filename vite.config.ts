@@ -38,6 +38,7 @@ export default defineConfig({
         shortcuts: [
           { name: 'Start a workout', short_name: 'Workout', url: './#/train', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
           { name: 'Log today', short_name: 'Log', url: './#/progress?log=1', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Breathe', short_name: 'Breathe', url: './#/calm/sigh?min=2', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
         ],
       },
       workbox: {

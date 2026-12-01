@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BedDouble, BookmarkPlus, ChevronRight, Clock, HeartPulse, ListPlus, Play, Plus, Shuffle, Zap } from 'lucide-react';
+import { BedDouble, BookOpen, BookmarkPlus, ChevronRight, Clock, HeartPulse, ListPlus, Play, Plus, Shuffle, Zap } from 'lucide-react';
 import { useGoals, useRoutines, useSessions, useSettings, useTodayCheckIn } from '../hooks/data';
 import { readSession, toast, writeSession } from '../hooks/app';
 import { FOCUS_LABEL, getExercise } from '../data/catalog';
@@ -32,7 +32,15 @@ export default function Train() {
   const tab = params.get('tab') === 'routines' ? 'routines' : 'build';
   return (
     <div>
-      <PageHeader title="Train" />
+      <PageHeader
+        title="Train"
+        actions={
+          <Link to="/library" className="press flex h-11 items-center gap-1 px-2 text-[17px] text-accent md:hidden">
+            <BookOpen className="size-5" aria-hidden />
+            Library
+          </Link>
+        }
+      />
       <Segmented
         label="Train section"
         className="mb-4 max-w-md"

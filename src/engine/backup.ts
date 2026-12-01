@@ -13,6 +13,9 @@ import {
   type DailyActivity,
   type DayLog,
   type Goals,
+  type JournalEntry,
+  type MindSession,
+  type MoodEntry,
   type Routine,
   type Settings,
   type WorkoutSession,
@@ -22,7 +25,7 @@ import { isDateKey } from '../lib/dates';
 type Data = BackupFile['data'];
 
 export async function buildBackup(database: FitMateDB): Promise<BackupFile> {
-  const [settings, goals, bodyMetrics, activity, checkIns, sessions, routines, dayLogs] = await Promise.all([
+  const [settings, goals, bodyMetrics, activity, checkIns, sessions, routines, dayLogs, mindSessions, moods, journal] = await Promise.all([
     database.settings.toArray(),
     database.goals.toArray(),
     database.bodyMetrics.toArray(),
@@ -31,12 +34,15 @@ export async function buildBackup(database: FitMateDB): Promise<BackupFile> {
     database.sessions.toArray(),
     database.routines.toArray(),
     database.dayLogs.toArray(),
+    database.mindSessions.toArray(),
+    database.moods.toArray(),
+    database.journal.toArray(),
   ]);
   return {
     app: 'FitMate',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { settings, goals, bodyMetrics, activity, checkIns, sessions, routines, dayLogs },
+    data: { settings, goals, bodyMetrics, activity, checkIns, sessions, routines, dayLogs, mindSessions, moods, journal },
   };
 }
 
@@ -144,6 +150,34 @@ function validDayLog(v: unknown): v is DayLog {
   return isObj(v) && isDateKey(v.date) && oneOf(v.mark, ['recovery', 'skipped', 'rest']);
 }
 
+const MIND_KINDS = ['breathing', 'meditation', 'body-scan', 'pmr', 'grounding', 'wind-down'] as const;
+const optMood = (v: unknown) => v === undefined || v === null || num(v, 1, 5);
+const strList = (v: unknown, max = 60, len = 200) => Array.isArray(v) && v.length <= max && v.every((x) => str(x, len));
+
+function validMindSession(v: unknown): v is MindSession {
+  return (
+    isObj(v) &&
+    isDateKey(v.date) &&
+    num(v.startedAt, 0) &&
+    num(v.durationSec, 0, 86400) &&
+    oneOf(v.kind, MIND_KINDS) &&
+    str(v.programId, 60) &&
+    str(v.title, 120) &&
+    bool(v.completed) &&
+    optNum(v.cycles, 0, 100000) &&
+    optMood(v.moodBefore) &&
+    optMood(v.moodAfter)
+  );
+}
+
+function validMood(v: unknown): v is MoodEntry {
+  return isObj(v) && isDateKey(v.date) && num(v.createdAt, 0) && num(v.mood, 1, 5) && strList(v.feelings, 30, 60) && strList(v.contexts, 30, 60) && optStr(v.note, 2000);
+}
+
+function validJournal(v: unknown): v is JournalEntry {
+  return isObj(v) && isDateKey(v.date) && num(v.createdAt, 0) && oneOf(v.kind, ['gratitude', 'reflection']) && strList(v.items, 10, 2000);
+}
+
 export interface ValidationResult {
   ok: boolean;
   error?: string;
@@ -162,6 +196,9 @@ const EMPTY_COUNTS = (): Record<keyof Data, number> => ({
   sessions: 0,
   routines: 0,
   dayLogs: 0,
+  mindSessions: 0,
+  moods: 0,
+  journal: 0,
 });
 
 export function validateBackup(raw: unknown): ValidationResult {
@@ -213,6 +250,9 @@ export function validateBackup(raw: unknown): ValidationResult {
     sessions: take('sessions', validSession),
     routines: take('routines', validRoutine),
     dayLogs: [...dayLogs.values()],
+    mindSessions: take('mindSessions', validMindSession),
+    moods: take('moods', validMood),
+    journal: take('journal', validJournal),
   };
   counts.bodyMetrics = data.bodyMetrics.length;
   counts.activity = data.activity.length;
@@ -244,6 +284,9 @@ export async function restoreBackup(database: FitMateDB, data: Data): Promise<vo
     database.routines,
     database.dayLogs,
     database.active,
+    database.mindSessions,
+    database.moods,
+    database.journal,
   ];
   await database.transaction('rw', tables, async () => {
     for (const t of tables) await t.clear();
@@ -257,6 +300,9 @@ export async function restoreBackup(database: FitMateDB, data: Data): Promise<vo
     await database.sessions.bulkAdd(data.sessions.map(({ id: _id, ...s }) => s as WorkoutSession));
     await database.routines.bulkPut(data.routines);
     await database.dayLogs.bulkPut(data.dayLogs);
+    await database.mindSessions.bulkAdd((data.mindSessions ?? []).map(({ id: _id, ...m }) => m as MindSession));
+    await database.moods.bulkAdd((data.moods ?? []).map(({ id: _id, ...m }) => m as MoodEntry));
+    await database.journal.bulkAdd((data.journal ?? []).map(({ id: _id, ...j }) => j as JournalEntry));
   });
   const theme = data.settings[0]?.theme;
   try {

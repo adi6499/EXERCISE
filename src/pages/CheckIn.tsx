@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BedDouble, HeartPulse, Info, Play } from 'lucide-react';
+import { BedDouble, HeartPulse, Info, Play, Wind } from 'lucide-react';
+import { startCalmUrl } from '../lib/calm';
 import { CATEGORY_TONE, JOINT_LABEL, MUSCLE_LABEL } from '../data/catalog';
 import { JOINTS, MUSCLE_GROUPS, type CheckIn, type CheckInInput, type IllnessSymptom, type PainFlag } from '../data/types';
 import { DEFAULT_CHECKIN, SYMPTOM_LABEL, assessRecovery } from '../engine/recovery';
@@ -181,6 +182,11 @@ export default function CheckInPage() {
             </>
           )}
         </div>
+        {!saved.symptoms.some((s) => s === 'chest-pain' || s === 'breathless' || s === 'dizziness') && r.status !== 'ready' && (
+          <Button variant="ghost" block className="mt-2" icon={<Wind className="size-5" />} onClick={() => navigate(startCalmUrl(r.blocked || r.status === 'rest' ? 'belly' : 'coherent', 3))}>
+            Calming breath · 3 min
+          </Button>
+        )}
         <p className="mt-4 px-2 text-center text-[12px] text-ink3">{DISCLAIMER}</p>
       </div>
     );

@@ -50,6 +50,100 @@ export function vibrate(pattern: number | number[]): void {
   }
 }
 
+/* ---------- Calm sounds (generated, no audio files) ---------- */
+
+/** A soft tone that glides between two pitches — rising for breathing in, falling for breathing out. */
+export function glide(from: number, to: number, ms: number, volume = 0.07): void {
+  const c = ctx();
+  if (!c) return;
+  try {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'sine';
+    const t = c.currentTime;
+    const dur = Math.max(0.2, ms / 1000);
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + Math.min(0.6, dur / 3));
+    gain.gain.setValueAtTime(volume, t + dur * 0.7);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A singing-bowl-like bell: a few sine partials with a long, gentle decay. */
+export function bell(freq = 432, seconds = 3.5, volume = 0.16): void {
+  const c = ctx();
+  if (!c) return;
+  try {
+    const t = c.currentTime;
+    const master = c.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.exponentialRampToValueAtTime(volume, t + 0.02);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    master.connect(c.destination);
+    for (const [mult, amp] of [
+      [1, 1],
+      [2.01, 0.35],
+      [2.76, 0.18],
+      [5.4, 0.06],
+    ]) {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * mult;
+      g.gain.value = amp;
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + seconds + 0.1);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ---------- Spoken guidance (device voice, works offline on most phones) ---------- */
+
+export function canSpeak(): boolean {
+  try {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  } catch {
+    return false;
+  }
+}
+
+export function speak(text: string, rate = 0.9): void {
+  if (!canSpeak()) return;
+  try {
+    const s = window.speechSynthesis;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate;
+    u.pitch = 0.95;
+    u.volume = 0.9;
+    const voices = s.getVoices();
+    const lang = (navigator.language || 'en').slice(0, 2);
+    const voice = voices.find((v) => v.localService && v.lang.startsWith(lang)) ?? voices.find((v) => v.lang.startsWith(lang));
+    if (voice) u.voice = voice;
+    s.speak(u);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function stopSpeaking(): void {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* ignore */
+  }
+}
+
 /* ---------- Screen wake lock (keeps the screen on during a workout) ---------- */
 let lock: WakeLockSentinel | null = null;
 let wanted = false;

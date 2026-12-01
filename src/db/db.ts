@@ -6,6 +6,9 @@ import type {
   DailyActivity,
   DayLog,
   Goals,
+  JournalEntry,
+  MindSession,
+  MoodEntry,
   Routine,
   Settings,
   WorkoutSession,
@@ -25,6 +28,9 @@ export class FitMateDB extends Dexie {
   routines!: Table<Routine, number>;
   dayLogs!: Table<DayLog, string>;
   active!: Table<ActiveWorkout, string>;
+  mindSessions!: Table<MindSession, number>;
+  moods!: Table<MoodEntry, number>;
+  journal!: Table<JournalEntry, number>;
 
   constructor(name = 'fitmate') {
     super(name);
@@ -39,10 +45,16 @@ export class FitMateDB extends Dexie {
       dayLogs: 'date',
       active: 'id',
     });
+    // v2: calm-mind features (existing data is kept as is)
+    this.version(2).stores({
+      mindSessions: '++id, date, startedAt',
+      moods: '++id, date, createdAt',
+      journal: '++id, date, createdAt',
+    });
   }
 }
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const db = new FitMateDB();
 
@@ -59,6 +71,7 @@ export function defaultSettings(): Settings {
     favorites: [],
     onboarded: false,
     createdAt: Date.now(),
+    voice: false,
   };
 }
 
@@ -74,6 +87,7 @@ export function defaultGoals(): Goals {
     equipment: [],
     focus: 'full',
     lowImpact: false,
+    mindfulMinutes: 5,
     updatedAt: Date.now(),
   };
 }
@@ -95,5 +109,8 @@ export const DATA_TABLES = [
   'sessions',
   'routines',
   'dayLogs',
+  'mindSessions',
+  'moods',
+  'journal',
 ] as const;
 export type DataTable = (typeof DATA_TABLES)[number];

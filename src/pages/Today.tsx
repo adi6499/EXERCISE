@@ -1,7 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, BedDouble, CheckCircle2, ChevronRight, Dumbbell, Flame, HeartPulse, Play, Plus, Ruler, Scale, Undo2 } from 'lucide-react';
-import { useActivity, useActiveWorkout, useDayLogs, useGoals, useMetrics, useSessions, useSettings, useTodayCheckIn } from '../hooks/data';
+import { Activity, BedDouble, CheckCircle2, ChevronRight, Dumbbell, Flame, HeartPulse, Play, Plus, Ruler, Scale, Undo2, Wind } from 'lucide-react';
+import { useActivity, useActiveWorkout, useDayLogs, useGoals, useMetrics, useMindSessions, useMoods, useSessions, useSettings, useTodayCheckIn } from '../hooks/data';
+import { mindfulMinutes, calmStreak } from '../engine/mind';
+import { suggestTechnique } from '../data/mind';
+import { startCalmUrl } from '../lib/calm';
+import { moodLabel } from '../components/MoodPicker';
 import { addActivity, clearDayMark, setDayMark, updateGoals, updateSettings } from '../db/repo';
 import { countsAsWorkout, dayStreak, goalProgress, latest, weekMinutes, weekStreak } from '../engine/stats';
 import { FOCUS_LABEL } from '../data/catalog';
@@ -21,6 +25,8 @@ export default function Today() {
   const activity = useActivity();
   const dayLogs = useDayLogs();
   const checkIn = useTodayCheckIn();
+  const mindSessions = useMindSessions();
+  const moods = useMoods();
   const active = useActiveWorkout();
   const navigate = useNavigate();
   const [log, setLog] = useState<LogFocus | null>(null);
@@ -42,7 +48,7 @@ export default function Today() {
     };
   }, [sessions, dayLogs, goals, today]);
 
-  if (!settings || !goals || !sessions || !metrics || !activity || !dayLogs || checkIn === undefined || !derived) return <PageLoading />;
+  if (!settings || !goals || !sessions || !metrics || !activity || !dayLogs || checkIn === undefined || !derived || !mindSessions || !moods) return <PageLoading />;
 
   const units = settings.units;
   const todayAct = activity.find((a) => a.date === today);
@@ -250,6 +256,23 @@ export default function Today() {
           </Card>
         </section>
 
+        {/* ---------- Mind ---------- */}
+        <section>
+          <SectionHeader to="/mind">Mind</SectionHeader>
+          <MindCard
+            minutes={mindfulMinutes(mindSessions, today)}
+            goal={goals.mindfulMinutes ?? 5}
+            streak={calmStreak(mindSessions, today)}
+            mood={moods[0]?.date === today ? moods[0].mood : undefined}
+            onBreathe={() => {
+              const t = suggestTechnique(new Date().getHours(), moods[0]?.date === today ? moods[0].mood : undefined);
+              navigate(startCalmUrl(t.id, 1));
+            }}
+            onMore={() => navigate('/mind')}
+            stressed={!!result && (result.status !== 'ready' || checkIn?.sleepQuality === 1)}
+          />
+        </section>
+
         {/* ---------- This week ---------- */}
         <section>
           <SectionHeader to="/calendar">This Week</SectionHeader>
@@ -373,6 +396,36 @@ export default function Today() {
       <LogSheet open={log !== null} onClose={() => setLog(null)} units={units} focus={log ?? 'body'} />
       {!settings.onboarded && <Welcome />}
     </div>
+  );
+}
+
+function MindCard({ minutes, goal, streak, mood, onBreathe, onMore, stressed }: { minutes: number; goal: number; streak: number; mood?: 1 | 2 | 3 | 4 | 5; onBreathe: () => void; onMore: () => void; stressed: boolean }) {
+  return (
+    <Card>
+      <div className="flex items-center gap-4">
+        <Ring value={minutes / Math.max(1, goal)} size={68} stroke={9} tone="teal" label={`${minutes} of ${goal} mindful minutes`}>
+          <Wind className="size-6 text-teal" aria-hidden />
+        </Ring>
+        <div className="min-w-0 flex-1">
+          <p className="t-foot font-semibold">Mindful minutes</p>
+          <p className="tabular text-[22px] font-semibold leading-tight text-teal">
+            {minutes}
+            <span className="text-[17px]">/{goal} MIN</span>
+          </p>
+          <p className="t-foot truncate text-ink2">
+            {mood ? `Feeling ${moodLabel(mood).toLowerCase()}` : stressed ? 'A calm breath helps recovery too' : streak > 1 ? `${streak} calm days in a row` : 'Take a breath for yourself'}
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 flex gap-2">
+        <Button block icon={<Wind className="size-4" />} onClick={onBreathe}>
+          Breathe · 1 min
+        </Button>
+        <Button variant="secondary" block onClick={onMore}>
+          More
+        </Button>
+      </div>
+    </Card>
   );
 }
 

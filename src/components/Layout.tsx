@@ -1,19 +1,29 @@
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { BookOpen, CalendarDays, ChartLine, Dumbbell, House, Play, RefreshCw, Settings as SettingsIcon, Target, WifiOff } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartLine, Dumbbell, House, Play, RefreshCw, Settings as SettingsIcon, Target, WifiOff, Wind } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useActiveWorkout } from '../hooks/data';
 import { applyUpdate, dismissToast, useOnline, usePwa, useToasts } from '../hooks/app';
 import { cx } from './ui';
 import { Logo } from './Logo';
 
+/** Phone tab bar (five, like iOS). */
 const MAIN = [
   { to: '/', label: 'Today', icon: House },
   { to: '/train', label: 'Train', icon: Dumbbell },
+  { to: '/mind', label: 'Mind', icon: Wind },
+  { to: '/progress', label: 'Progress', icon: ChartLine },
+  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+];
+/** Sidebar on tablets and desktops has room for everything. */
+const SIDEBAR = [
+  { to: '/', label: 'Today', icon: House },
+  { to: '/train', label: 'Train', icon: Dumbbell },
+  { to: '/mind', label: 'Mind', icon: Wind },
   { to: '/library', label: 'Library', icon: BookOpen },
   { to: '/progress', label: 'Progress', icon: ChartLine },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
 ];
-const TAB_ROOTS = ['/', '/train', '/library', '/progress', '/calendar', '/goals', '/settings'];
+const TAB_ROOTS = ['/', '/train', '/mind', '/library', '/progress', '/calendar', '/goals', '/settings'];
 const EXTRA = [
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
@@ -53,8 +63,8 @@ export function Layout() {
           <span className="hidden text-[20px] font-bold tracking-tight lg:inline">FitMate</span>
         </div>
         <ul className="space-y-1">
-          {[...MAIN, ...EXTRA].map((item, i) => (
-            <li key={item.to} className={cx(i === MAIN.length && 'mt-4 border-t border-line pt-4')}>
+          {[...SIDEBAR, ...EXTRA].map((item, i) => (
+            <li key={item.to} className={cx(i === SIDEBAR.length && 'mt-4 border-t border-line pt-4')}>
               <NavLink
                 to={item.to}
                 end={item.to === '/'}

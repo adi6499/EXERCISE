@@ -207,6 +207,8 @@ export interface Settings {
   favorites: string[];
   onboarded: boolean;
   createdAt: number;
+  /** Spoken cues in breathing and relaxation sessions (device voice, works offline). */
+  voice?: boolean;
 }
 
 export interface Goals {
@@ -227,6 +229,8 @@ export interface Goals {
   equipment: Equipment[];
   focus: Focus;
   lowImpact: boolean;
+  /** Daily mindful minutes target (breathing, meditation, relaxation). */
+  mindfulMinutes?: number;
   updatedAt: number;
 }
 
@@ -461,6 +465,45 @@ export interface DayLog {
   createdAt: number;
 }
 
+/* ---------- Mind ---------- */
+
+export type MindKind = 'breathing' | 'meditation' | 'body-scan' | 'pmr' | 'grounding' | 'wind-down';
+export type MoodValue = 1 | 2 | 3 | 4 | 5; // very unpleasant … very pleasant
+
+export interface MindSession {
+  id?: number;
+  date: string;
+  startedAt: number;
+  /** Seconds actually spent (pauses excluded). */
+  durationSec: number;
+  kind: MindKind;
+  programId: string;
+  title: string;
+  completed: boolean;
+  /** Full breathing cycles completed. */
+  cycles?: number;
+  moodBefore?: MoodValue;
+  moodAfter?: MoodValue;
+}
+
+export interface MoodEntry {
+  id?: number;
+  date: string;
+  createdAt: number;
+  mood: MoodValue;
+  feelings: string[];
+  contexts: string[];
+  note?: string;
+}
+
+export interface JournalEntry {
+  id?: number;
+  date: string;
+  createdAt: number;
+  kind: 'gratitude' | 'reflection';
+  items: string[];
+}
+
 /* ---------- Backup ---------- */
 
 export interface BackupFile {
@@ -476,5 +519,8 @@ export interface BackupFile {
     sessions: WorkoutSession[];
     routines: Routine[];
     dayLogs: DayLog[];
+    mindSessions: MindSession[];
+    moods: MoodEntry[];
+    journal: JournalEntry[];
   };
 }

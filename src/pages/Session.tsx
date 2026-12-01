@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { BookmarkPlus, CircleCheck, Clock, Dumbbell, Flame, Repeat, Trash2, Trophy, Weight } from 'lucide-react';
+import { BookmarkPlus, CircleCheck, Clock, Dumbbell, Flame, Repeat, Trash2, Trophy, Weight, Wind } from 'lucide-react';
+import { startCalmUrl } from '../lib/calm';
 import { useSession, useSessions, useSettings } from '../hooks/data';
 import { deleteSession, saveRoutine, updateSession } from '../db/repo';
 import { getExercise, doseText } from '../data/catalog';
@@ -140,6 +141,21 @@ export default function SessionPage() {
                 </li>
               ))}
             </ul>
+          </Card>
+        )}
+
+        {fresh && (
+          <Card className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-soft">
+              <Wind className="size-5 text-teal" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="t-headline">Cool down your mind</p>
+              <p className="t-foot text-ink2">2 minutes of slow breathing helps your body switch to recovery.</p>
+            </div>
+            <Button size="sm" variant="tinted" onClick={() => navigate(startCalmUrl('long-exhale', 2))}>
+              Breathe
+            </Button>
           </Card>
         )}
 

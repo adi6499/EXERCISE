@@ -17,6 +17,7 @@ a recovery check-in before you train, and simple progress tracking.
 | **Live workout** | One exercise at a time, animated demonstration, step-by-step instructions, rep counter, set timer (with "switch sides" cue), DONE button, rest timer (+15 s / skip), skip set, skip exercise, replace exercise, pause / resume, keeps the screen on, sounds & vibration, survives refresh or closing the app, keyboard shortcuts on desktop |
 | **Summary** | Duration, sets, reps, volume, estimated calories, new personal records, effort rating (feeds progression), notes |
 | **Exercise library** | 119 exercises in 10 categories with difficulty, equipment, instructions, form tips, target muscles, safety notes, alternatives, easier/harder versions, favourites, search and filters |
+| **Mind** | 7 guided breathing techniques (Calming Sigh, Box, Coherent, 4-7-8, Long Exhale, Belly, Alternate Nostril) with an animated breathing circle, soft rising/falling tones, vibration and optional spoken cues (device voice, offline) · Quiet Timer meditation with bells · guided Body Scan · Progressive Muscle Relaxation · 5-4-3-2-1 Grounding · Sleep Wind-Down · mood check-ins with feelings & what's affecting you · "Three good things" gratitude journal · mindful-minutes goal, calm streak, how-you-feel-before-vs-after insights |
 | **Progress** | Weight & waist trend charts with 7-day average and target line, body measurements, steps and skipping charts, weekly and monthly comparisons, personal records |
 | **Calendar** | Month view with workouts, partial workouts, recovery days, rest days and skipped days; weekly summaries; full history |
 | **Goals** | Target weight & waist, workouts per week, daily steps & skipping, level, usual length & focus, bodyweight / low-impact, equipment you own |
@@ -84,9 +85,9 @@ After the first visit everything — including all 119 exercises — works with 
 npm run check
 ```
 
-Runs the TypeScript check, 34 unit tests (workout engine, progression, recovery safety rules,
-streaks & summaries, catalog integrity, backup validation and a full IndexedDB backup → restore
-round trip) and the production build.
+Runs the TypeScript check, 46 unit tests (workout engine, progression, recovery safety rules,
+streaks & summaries, catalog integrity, breathing timing, calm stats, backup validation and full
+IndexedDB backup → restore round trips) and the production build.
 
 Individual commands: `npm run typecheck`, `npm test`, `npm run build`.
 `npm run icons` regenerates the app icons from `public/logo.svg`.
@@ -102,7 +103,7 @@ Individual commands: `npm run typecheck`, `npm test`, `npm run build`.
 
 ```
 src/
-  data/       types.ts (all data models) · exercises.ts (119-exercise catalog)
+  data/       types.ts (all data models) · exercises.ts (119-exercise catalog) · mind.ts (breathing & relaxation content)
               poses.ts (animated demonstrations: keyframes + inverse kinematics) · catalog.ts (lookups, labels, search)
   engine/     workout.ts (generator, progression, replacement, routines)
               recovery.ts (readiness score + safety rules) · stats.ts (streaks, summaries, records, trends)
@@ -110,7 +111,7 @@ src/
   db/         db.ts (IndexedDB schema & defaults) · repo.ts (all reads/writes) · workoutFlow.ts (start / finish)
   hooks/      data.ts (live queries) · app.ts (theme, toasts, PWA, online state)
   components/ ui.tsx (design system) · Figure.tsx · Layout.tsx · LogSheet.tsx · exercise.tsx · charts.tsx · RecoveryView.tsx
-  pages/      Today · CheckIn · Train · Live · Session · Library · RoutineEditor · Progress · Calendar · Goals · Settings
+  pages/      Today · CheckIn · Train · Live · Session · Library · RoutineEditor · Progress · Calendar · Goals · Settings · Mind · Calm
 ```
 
 ### Works on every screen
