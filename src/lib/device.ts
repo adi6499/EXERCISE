@@ -21,6 +21,11 @@ export function primeAudio(): void {
   ctx();
 }
 
+/** The shared audio context (created on first use). */
+export function getAudioContext(): AudioContext | null {
+  return ctx();
+}
+
 /** Soft sine "ping". */
 export function beep(freq = 880, ms = 140, volume = 0.18): void {
   const c = ctx();

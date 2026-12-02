@@ -150,7 +150,7 @@ function validDayLog(v: unknown): v is DayLog {
   return isObj(v) && isDateKey(v.date) && oneOf(v.mark, ['recovery', 'skipped', 'rest']);
 }
 
-const MIND_KINDS = ['breathing', 'meditation', 'body-scan', 'pmr', 'grounding', 'wind-down'] as const;
+const MIND_KINDS = ['breathing', 'meditation', 'body-scan', 'pmr', 'grounding', 'wind-down', 'sound'] as const;
 const optMood = (v: unknown) => v === undefined || v === null || num(v, 1, 5);
 const strList = (v: unknown, max = 60, len = 200) => Array.isArray(v) && v.length <= max && v.every((x) => str(x, len));
 

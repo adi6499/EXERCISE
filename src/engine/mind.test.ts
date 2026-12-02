@@ -135,3 +135,25 @@ describe('backup with calm data', () => {
     expect(bad.skipped).toBe(1);
   });
 });
+
+describe('calm sounds', () => {
+  it('Slow Drift slows from 60 to 50 beats a minute over 8 minutes, then stays', async () => {
+    const { driftBpm } = await import('../lib/soundscape');
+    expect(driftBpm(0)).toBe(60);
+    expect(driftBpm(240)).toBeCloseTo(55);
+    expect(driftBpm(480)).toBe(50);
+    expect(driftBpm(1200)).toBe(50);
+    for (let t = 0; t < 600; t += 30) expect(driftBpm(t + 30)).toBeLessThanOrEqual(driftBpm(t));
+  });
+  it('every sound is described, and the science notes are honest', async () => {
+    const { SOUNDS, SCIENCE } = await import('../data/sounds');
+    expect(SOUNDS.map((s) => s.id)).toEqual(['drift', 'ocean', 'rain', 'brown', 'theta']);
+    for (const s of SOUNDS) expect(s.about.length).toBeGreaterThan(40);
+    expect(SOUNDS.find((s) => s.id === 'theta')?.headphones).toBe(true);
+    expect(SCIENCE.some((x) => /not published/i.test(x.text))).toBe(true);
+  });
+  it('listening sessions survive a backup', () => {
+    const v = validateBackup({ app: 'FitMate', schemaVersion: 2, data: { mindSessions: [session('2026-12-02', 600, { kind: 'sound', programId: 'sound-drift', title: 'Slow Drift' })] } });
+    expect(v.counts.mindSessions).toBe(1);
+  });
+});

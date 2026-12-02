@@ -20,6 +20,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Mind = lazy(() => import('./pages/Mind'));
 const MindStart = lazy(() => import('./pages/Mind').then((m) => ({ default: m.MindStart })));
 const Calm = lazy(() => import('./pages/Calm'));
+const Sounds = lazy(() => import('./pages/Sounds'));
 
 const page = (el: ReactNode) => <Suspense fallback={<PageLoading />}>{el}</Suspense>;
 
@@ -58,6 +59,11 @@ const router = createHashRouter([
   {
     path: '/live',
     element: page(<Live />),
+    errorElement: <RouteError />,
+  },
+  {
+    path: '/sound/:id',
+    element: page(<Sounds />),
     errorElement: <RouteError />,
   },
   {

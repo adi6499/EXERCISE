@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, Bell, Flame, Hand, Heart, Moon, PenLine, Play, Sparkles, Trash2, Waves, Wind } from 'lucide-react';
+import { AlertTriangle, Bell, CloudRain, Flame, Hand, Headphones, Heart, Moon, PenLine, Play, Sparkles, Trash2, Waves, Wind, AudioLines } from 'lucide-react';
+import { SOUNDS } from '../data/sounds';
+import { primeAudio } from '../lib/device';
 import { CONTEXTS, FEELINGS, GRATITUDE_PROMPTS, MOODS, PROGRAMS, TECHNIQUES, getProgram, getTechnique, stepsSeconds, suggestTechnique, type BreathTechnique } from '../data/mind';
 import type { MoodValue } from '../data/types';
 import { averageMood, averageMoodLift, calmStreak, cycleSeconds, mindfulMinutes, mindfulMinutesByDay, topFeelings } from '../engine/mind';
@@ -73,6 +75,48 @@ export default function Mind() {
       <PageHeader title="Mind" subtitle={formatLong(today)} />
 
       <div className="grid gap-x-4 gap-y-6 lg:grid-cols-2">
+        {/* ---------- calm sounds ---------- */}
+        <section className="lg:col-span-2">
+          <SectionHeader>Quiet a Busy Mind</SectionHeader>
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            <button
+              type="button"
+              onClick={() => {
+                primeAudio();
+                navigate('/sound/drift');
+              }}
+              className="press-card flex items-center gap-4 rounded-[18px] bg-card p-4 text-left"
+            >
+              <span className="relative grid size-[76px] shrink-0 place-items-center rounded-full bg-purple-soft">
+                <AudioLines className="size-8 text-purple" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="t-headline block text-purple">For overthinking</span>
+                <span className="t-title2 block">Slow Drift</span>
+                <span className="t-foot block text-ink2">Calming music built on the "Weightless" study: a pulse that slows from 60 to 50 beats a minute, no tune to follow.</span>
+              </span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+                <Play className="ml-0.5 size-5 fill-current" aria-hidden />
+              </span>
+            </button>
+            <Group className="mb-0">
+              {SOUNDS.filter((s) => s.id !== 'drift').map((s) => (
+                <Row
+                  key={s.id}
+                  icon={s.id === 'ocean' ? <Waves /> : s.id === 'rain' ? <CloudRain /> : s.id === 'theta' ? <Headphones /> : <AudioLines />}
+                  tone={s.tone}
+                  label={s.name}
+                  sub={s.tagline}
+                  onClick={() => {
+                    primeAudio();
+                    navigate(`/sound/${s.id}`);
+                  }}
+                />
+              ))}
+            </Group>
+          </div>
+        </section>
+
         {/* ---------- suggested breath ---------- */}
         <section>
           <SectionHeader>Breathe</SectionHeader>

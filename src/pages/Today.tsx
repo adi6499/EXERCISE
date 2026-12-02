@@ -6,6 +6,7 @@ import { mindfulMinutes, calmStreak } from '../engine/mind';
 import { suggestTechnique } from '../data/mind';
 import { startCalmUrl } from '../lib/calm';
 import { moodLabel } from '../components/MoodPicker';
+import { primeAudio } from '../lib/device';
 import { addActivity, clearDayMark, setDayMark, updateGoals, updateSettings } from '../db/repo';
 import { countsAsWorkout, dayStreak, goalProgress, latest, weekMinutes, weekStreak } from '../engine/stats';
 import { FOCUS_LABEL } from '../data/catalog';
@@ -268,7 +269,10 @@ export default function Today() {
               const t = suggestTechnique(new Date().getHours(), moods[0]?.date === today ? moods[0].mood : undefined);
               navigate(startCalmUrl(t.id, 1));
             }}
-            onMore={() => navigate('/mind')}
+            onMore={() => {
+              primeAudio();
+              navigate('/sound/drift');
+            }}
             stressed={!!result && (result.status !== 'ready' || checkIn?.sleepQuality === 1)}
           />
         </section>
@@ -422,7 +426,7 @@ function MindCard({ minutes, goal, streak, mood, onBreathe, onMore, stressed }: 
           Breathe · 1 min
         </Button>
         <Button variant="secondary" block onClick={onMore}>
-          More
+          Calm Sound
         </Button>
       </div>
     </Card>

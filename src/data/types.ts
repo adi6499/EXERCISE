@@ -467,7 +467,7 @@ export interface DayLog {
 
 /* ---------- Mind ---------- */
 
-export type MindKind = 'breathing' | 'meditation' | 'body-scan' | 'pmr' | 'grounding' | 'wind-down';
+export type MindKind = 'breathing' | 'meditation' | 'body-scan' | 'pmr' | 'grounding' | 'wind-down' | 'sound';
 export type MoodValue = 1 | 2 | 3 | 4 | 5; // very unpleasant … very pleasant
 
 export interface MindSession {
